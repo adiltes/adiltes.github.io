@@ -1,0 +1,60 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { WRITING, LANGS, type WritingSection } from '../../site';
+import { formatDate, byNewest, published } from '../../utils';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const section of Object.keys(WRITING) as WritingSection[]) {
+    const all = (await getCollection(section)).filter(published).sort(byNewest);
+    all.forEach((entry, i) => {
+      // Translations of the same poem (same translation_key)
+      const key = (entry.data as any).translation_key;
+      const translations = key
+        ? all.filter((o) => o.id !== entry.id && (o.data as any).translation_key === key)
+        : [];
+      paths.push({
+        params: { section, slug: entry.id },
+        props: { entry, section, newer: all[i - 1], older: all[i + 1], translations },
+      });
+    });
+  }
+  return paths;
+}
+
+const { entry, section, newer, older, translations } = Astro.props as any;
+const { Content } = await render(entry);
+const d = entry.data;
+const isPoem = section === 'poetry';
+---
+<Base title={d.title} description={d.description} lang={d.lang}>
+  <article>
+    <header class="read article-head">
+      <a href={`/${section}/`} class="eyebrow">← {WRITING[section as WritingSection].title}</a>
+      <h1>{d.title}</h1>
+      {d.description && <p class="lede">{d.description}</p>}
+      <p class="muted" style="margin-top:1.5rem;font-size:0.95rem" lang="en">
+        {d.kind && <>{d.kind} · </>}{formatDate(d.date)}
+      </p>
+      {translations.length > 0 && (
+        <p class="muted" style="font-size:0.95rem" lang="en">
+          Also in:{' '}
+          {translations.map((t: any, i: number) => (
+            <>{i > 0 && ' · '}<a href={`/${section}/${t.id}/`} style="text-decoration:underline">{LANGS[t.data.lang as keyof typeof LANGS]}</a></>
+          ))}
+        </p>
+      )}
+    </header>
+
+    <div class:list={['read', 'prose', { poem: isPoem }]}>
+      <Content />
+      {d.link && <a class="pill-link" href={d.link} target="_blank" rel="noopener">Listen →</a>}
+    </div>
+
+    <nav class="read article-foot" aria-label="More" lang="en">
+      {newer ? <a href={`/${section}/${newer.id}/`}>← {newer.data.title}</a> : <span></span>}
+      {older ? <a href={`/${section}/${older.id}/`}>{older.data.title} →</a> : <span></span>}
+    </nav>
+  </article>
+</Base>

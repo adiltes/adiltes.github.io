@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { WRITING, LANGS, type WritingSection } from '../../site';
+import { formatDate, byNewest, published } from '../../utils';
+
+export function getStaticPaths() {
+  return Object.keys(WRITING).map((section) => ({ params: { section } }));
+}
+
+const section = Astro.params.section as WritingSection;
+const meta = WRITING[section];
+const entries = (await getCollection(section)).filter(published).sort(byNewest);
+const langsUsed = [...new Set(entries.map((e) => e.data.lang))];
+const showFilter = langsUsed.length > 1;
+
+function kindOf(e: any): string | undefined {
+  return e.data.kind;
+}
+---
+<Base title={meta.title} description={meta.blurb}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="display">{meta.title}</h1>
+      <p class="lede">{meta.blurb}</p>
+    </header>
+
+    {showFilter && (
+      <div class="filters" role="group" aria-label="Filter by language">
+        <button type="button" data-lang="all" aria-pressed="true">All</button>
+        {(Object.keys(LANGS) as (keyof typeof LANGS)[]).filter((l) => langsUsed.includes(l)).map((l) => (
+          <button type="button" data-lang={l} aria-pressed="false">{LANGS[l]}</button>
+        ))}
+      </div>
+    )}
+
+    {entries.length === 0 ? (
+      <p class="empty">Nothing here yet.</p>
+    ) : (
+      <ul class="entries">
+        {entries.map((e) => (
+          <li data-lang={e.data.lang}>
+            <a href={`/${section}/${e.id}/`}>
+              <span class="t" lang={e.data.lang}>{e.data.title}</span>
+              <span class="meta">
+                {kindOf(e) && <>{kindOf(e)} · </>}
+                {showFilter && <>{e.data.lang.toUpperCase()} · </>}
+                {formatDate(e.data.date)}
+              </span>
+              {e.data.description && <span class="sub">{e.data.description}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <div style="height: 8rem"></div>
+  </div>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filters button');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const lang = b.dataset.lang;
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('.entries li').forEach((li) => {
+        li.hidden = lang !== 'all' && li.dataset.lang !== lang;
+      });
+    })
+  );
+</script>

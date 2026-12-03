@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, HOME_SECTIONS } from '../site';
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <h1 class="display hero-name">
+        {SITE.name.split(' ').map((w) => <span>{w}</span>)}
+      </h1>
+      <p class="hero-tag">{SITE.tagline}</p>
+    </div>
+    <span class="scroll-hint" aria-hidden="true">↓</span>
+  </section>
+
+  <section class="sections">
+    {HOME_SECTIONS.map((s, i) => (
+      <a href={s.href} class="band reveal">
+        <div class="wrap band-inner">
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <h2>{s.title}</h2>
+          <p>{s.blurb}</p>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+    ))}
+  </section>
+</Base>
+
+<style>
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: clamp(4rem, 12vh, 9rem);
+    position: relative;
+  }
+  .hero > .wrap { width: 100%; }
+  .hero-name { font-size: clamp(3.75rem, 17vw, 11.5rem); }
+  .hero-name span { display: block; animation: rise 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .hero-name span:nth-child(2) { animation-delay: 0.12s; }
+  .hero-tag {
+    font-size: clamp(1.15rem, 2.4vw, 1.75rem);
+    color: var(--muted);
+    max-width: 30ch;
+    margin: 2.5rem 0 0;
+    letter-spacing: -0.015em;
+    animation: rise 1.2s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    right: var(--pad);
+    color: var(--muted);
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  .sections { border-top: 1px solid var(--line); }
+  .band { display: block; border-bottom: 1px solid var(--line); transition: background-color 0.35s ease, color 0.35s ease; }
+  .band-inner {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto;
+    grid-template-areas: 'num title arrow' 'num blurb arrow';
+    align-items: baseline;
+    column-gap: 1.5rem;
+    padding-top: clamp(2.5rem, 7vw, 5.5rem);
+    padding-bottom: clamp(2.5rem, 7vw, 5.5rem);
+  }
+  .num { grid-area: num; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .band h2 {
+    grid-area: title;
+    margin: 0;
+    font-size: clamp(2.75rem, 9vw, 7.5rem);
+    font-weight: 650;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+  }
+  .band p { grid-area: blurb; margin: 1rem 0 0; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.2rem); }
+  .arrow {
+    grid-area: arrow;
+    align-self: center;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    transform: translateX(-12px);
+    opacity: 0;
+    transition: all 0.35s ease;
+  }
+  .band:hover { background: var(--fg); color: var(--bg); }
+  .band:hover .num, .band:hover p { color: var(--bg); opacity: 0.6; }
+  .band:hover .arrow { opacity: 1; transform: none; }
+
+  @media (max-width: 600px) {
+    .band-inner { grid-template-columns: 1fr; grid-template-areas: 'num' 'title' 'blurb'; }
+    .num { margin-bottom: 0.75rem; }
+    .arrow { display: none; }
+  }
+</style>

@@ -1,0 +1,122 @@
+# Pages CMS config — this is what creates your "+ New" buttons at app.pagescms.org
+
+media:
+  input: public/media
+  output: /media
+
+content:
+  - name: philosophy
+    label: Philosophy
+    type: collection
+    path: src/content/philosophy
+    view:
+      fields: [title, lang, date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - name: lang
+        label: Language
+        type: select
+        default: en
+        options: { values: [{ value: az, label: Azərbaycanca }, { value: ru, label: Русский }, { value: en, label: English }] }
+      - { name: description, label: Short description (optional), type: string }
+      - { name: draft, label: Draft (hide from site), type: boolean, default: false }
+      - { name: body, label: Text, type: rich-text }
+
+  - name: thoughts
+    label: Thoughts
+    type: collection
+    path: src/content/thoughts
+    view:
+      fields: [title, kind, date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - name: kind
+        label: Kind
+        type: select
+        default: note
+        options: { values: [idea, music, note] }
+      - { name: link, label: Link (e.g. Spotify / YouTube, optional), type: string }
+      - name: lang
+        label: Language
+        type: select
+        default: en
+        options: { values: [{ value: az, label: Azərbaycanca }, { value: ru, label: Русский }, { value: en, label: English }] }
+      - { name: draft, label: Draft (hide from site), type: boolean, default: false }
+      - { name: body, label: Text, type: rich-text }
+
+  - name: poetry
+    label: Poetry
+    type: collection
+    path: src/content/poetry
+    view:
+      fields: [title, lang, date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - name: lang
+        label: Language
+        type: select
+        default: az
+        options: { values: [{ value: az, label: Azərbaycanca }, { value: ru, label: Русский }, { value: en, label: English }] }
+      - { name: translation_key, label: "Translation key (optional: same word on each translation links them)", type: string }
+      - { name: draft, label: Draft (hide from site), type: boolean, default: false }
+      - { name: body, label: Poem, type: text }
+
+  - name: stories
+    label: Stories
+    type: collection
+    path: src/content/stories
+    view:
+      fields: [title, kind, date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - name: kind
+        label: Kind
+        type: select
+        default: story
+        options: { values: [story, fairy tale] }
+      - name: lang
+        label: Language
+        type: select
+        default: en
+        options: { values: [{ value: az, label: Azərbaycanca }, { value: ru, label: Русский }, { value: en, label: English }] }
+      - { name: description, label: Short description (optional), type: string }
+      - { name: draft, label: Draft (hide from site), type: boolean, default: false }
+      - { name: body, label: Text, type: rich-text }
+
+  - name: photos
+    label: Photos
+    type: collection
+    path: src/content/photos
+    view:
+      fields: [title, place, date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: image, label: Photo, type: image, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: place, label: Place (optional), type: string }
+      - { name: caption, label: Caption (optional), type: string }
+
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    view:
+      fields: [title, date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: summary, label: One-line summary, type: string, required: true }
+      - { name: cover, label: Cover image (optional), type: image }
+      - { name: link, label: Link (optional), type: string }
+      - { name: draft, label: Draft (hide from site), type: boolean, default: false }
+      - { name: body, label: Description, type: rich-text }

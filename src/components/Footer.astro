@@ -1,0 +1,16 @@
+---
+import { SITE } from '../site';
+const year = new Date().getFullYear();
+---
+<footer>
+  <div class="wrap row">
+    <span>© {year} {SITE.name}</span>
+    {SITE.email && <a href={`mailto:${SITE.email}`}>{SITE.email}</a>}
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+  .row { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1.5rem; padding-bottom: 2rem; }
+  a:hover { color: var(--fg); }
+</style>
