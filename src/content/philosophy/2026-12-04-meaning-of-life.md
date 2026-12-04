@@ -1,6 +1,6 @@
 ---
 title: Meaning of Life
-date: 2026-01-04
+date: 2026-04-01
 lang: en
 draft: false
 ---
