@@ -1,8 +1,8 @@
 // One place to edit your name, tagline and section descriptions.
 
 export const SITE = {
-  name: 'Hmmmm',
-  tagline: 'Here you can read about some weird stuff',
+  name: 'Adil Sattarov',
+  tagline: 'I hope you will learn something new',
   email: 'sattarov18adil@gmail.com', // e.g. 'hello@sattar.uk' — leave empty to hide
 };
 
