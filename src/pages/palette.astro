@@ -1,0 +1,64 @@
+---
+// TEMPORARY page for choosing the dark-mode colours. Delete this file once you've chosen.
+import Base from '../layouts/Base.astro';
+
+const options = [
+  { id: '', name: 'Midnight', note: 'Pure black, bright white. The current one.', bg: '#000000', fg: '#f5f5f7', muted: '#86868b' },
+  { id: 'graphite', name: 'Graphite', note: 'Very dark grey, like Apple’s dark mode. Softer than pure black.', bg: '#161617', fg: '#e8e8ed', muted: '#8e8e93' },
+  { id: 'ink', name: 'Ink', note: 'Warm near-black with cream text. Feels like an old book at night.', bg: '#121110', fg: '#ebe6dc', muted: '#8f897e' },
+  { id: 'night', name: 'Night', note: 'Deep blue-black. Matches evening city photos.', bg: '#0b0f14', fg: '#e3e9f0', muted: '#7d8894' },
+  { id: 'soft', name: 'Soft', note: 'Lighter grey, lower contrast. Easiest on the eyes for long reading.', bg: '#1f1f1f', fg: '#d6d6d6', muted: '#8a8a8a' },
+];
+---
+<Base title="Dark mode options">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="display">Dark mode</h1>
+      <p class="lede">Tap an option, then browse the site in dark mode to see how it feels. Your choice stays until you pick another.</p>
+    </header>
+    <div class="opts">
+      {options.map((o) => (
+        <button type="button" class="opt" data-id={o.id} style={`background:${o.bg};color:${o.fg}`}>
+          <span class="n">{o.name}</span>
+          <span class="d" style={`color:${o.muted}`}>{o.note}</span>
+          <span class="tick">✓ Selected</span>
+        </button>
+      ))}
+    </div>
+    <p class="muted" style="margin:3rem 0 8rem">When you've decided, tell Claude which one. The real colours get set and this page is removed.</p>
+  </div>
+</Base>
+
+<style>
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 1rem; }
+  .opt {
+    font: inherit; text-align: left; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 18px;
+    padding: 2rem 1.75rem; min-height: 190px;
+    display: flex; flex-direction: column; gap: 0.6rem;
+    transition: transform 0.2s ease;
+  }
+  .opt:hover { transform: translateY(-2px); }
+  .n { font-size: 2rem; font-weight: 650; letter-spacing: -0.04em; }
+  .d { font-size: 0.95rem; line-height: 1.45; }
+  .tick { margin-top: auto; font-size: 0.85rem; opacity: 0; }
+  .opt[aria-pressed='true'] { outline: 2px solid var(--fg); outline-offset: 3px; }
+  .opt[aria-pressed='true'] .tick { opacity: 1; }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const opts = [...document.querySelectorAll<HTMLButtonElement>('.opt')];
+  const mark = () => opts.forEach((o) => o.setAttribute('aria-pressed', String((root.dataset.palette || '') === o.dataset.id)));
+  opts.forEach((o) =>
+    o.addEventListener('click', () => {
+      const id = o.dataset.id || '';
+      if (id) root.dataset.palette = id; else delete root.dataset.palette;
+      try { id ? localStorage.setItem('palette', id) : localStorage.removeItem('palette'); } catch (e) {}
+      root.dataset.theme = 'dark';
+      try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      mark();
+    })
+  );
+  mark();
+</script>

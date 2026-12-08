@@ -5,6 +5,21 @@ media:
   output: /media
 
 content:
+  - name: home
+    label: Home page
+    type: file
+    path: src/data/home.json
+    fields:
+      - { name: image, label: "Big photo (leave empty to use your newest photo)", type: image }
+      - name: focus
+        label: "On phones, which part of the photo to keep"
+        type: select
+        default: center
+        options: { values: [{ value: left, label: Left }, { value: center, label: Centre }, { value: right, label: Right }] }
+      - { name: quote, label: Quote over the photo (optional), type: text }
+      - { name: attribution, label: "Small line under the quote (optional)", type: string }
+      - { name: brand, label: "Top-left of the menu (empty = small logo)", type: string }
+
   - name: philosophy
     label: Philosophy
     type: collection
