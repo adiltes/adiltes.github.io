@@ -56,6 +56,18 @@ const brand = (home.brand || '').trim();
   .nav.clear button { color: #fff; }
   .nav.clear .menu span { background: #fff; }
   .nav.clear .links a { opacity: 0.85; }
+  /* Bright photo (e.g. white sky): dark menu text instead of white */
+  .nav.clear[data-tone='light'] { color: #161617; }
+  .nav.clear[data-tone='light'] button { color: #161617; }
+  .nav.clear[data-tone='light'] .menu span { background: #161617; }
+  /* A very soft shade behind the menu so it stays readable on busy photos */
+  .nav::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 110px;
+    pointer-events: none; z-index: -1; opacity: 0; transition: opacity 0.4s ease;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0));
+  }
+  .nav[data-tone='light']::before { background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)); }
+  .nav.clear::before { opacity: 1; }
   /* Slides away when you scroll down, comes back when you scroll up */
   .nav.away { transform: translateY(-100%); }
   .nav-inner {
@@ -128,6 +140,37 @@ const brand = (home.brand || '').trim();
 
   const nav = document.querySelector<HTMLElement>('.nav')!;
   const hero = document.querySelector<HTMLElement>('.hero:not(.no-photo)');
+
+  // Look at the strip of the home photo that sits behind the menu and decide
+  // whether white or dark text reads better on it.
+  const heroImg = document.querySelector<HTMLImageElement>('.hero-img');
+  function measureTone() {
+    if (!heroImg || !heroImg.naturalWidth) return;
+    try {
+      const W = heroImg.clientWidth, H = heroImg.clientHeight;
+      const iw = heroImg.naturalWidth, ih = heroImg.naturalHeight;
+      const scale = Math.max(W / iw, H / ih); // object-fit: cover
+      const pos = getComputedStyle(heroImg).objectPosition.split(' ');
+      const fx = parseFloat(pos[0]) / 100 || 0.5;
+      const fy = parseFloat(pos[1] ?? '50') / 100 || 0.5;
+      const sw = W / scale, sh = H / scale;
+      const sx = (iw - sw) * fx, sy = (ih - sh) * fy;
+      const band = 90 / scale; // top ~90px of what's on screen
+      const c = document.createElement('canvas');
+      c.width = 60; c.height = 6;
+      const ctx = c.getContext('2d', { willReadFrequently: true })!;
+      ctx.drawImage(heroImg, sx, sy, sw, band, 0, 0, 60, 6);
+      const d = ctx.getImageData(0, 0, 60, 6).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      const lum = sum / (d.length / 4) / 255;
+      nav.dataset.tone = lum > 0.6 ? 'light' : 'dark';
+    } catch (e) { nav.dataset.tone = 'dark'; }
+  }
+  if (heroImg) {
+    if (heroImg.complete) measureTone(); else heroImg.addEventListener('load', measureTone);
+    window.addEventListener('resize', measureTone);
+  }
   // Hide when scrolling down, show when scrolling up. Movement is added up and the
   // menu only changes after ~12px in one direction, so slow trackpad/phone scrolling
   // doesn't make it flicker.
