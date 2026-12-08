@@ -8,9 +8,9 @@ const brand = (home.brand || '').trim();
   <div class="nav-inner">
     <a href="/" class="brand" aria-label="Home">
       {brand ? brand : (
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
-          <rect x="8" y="8" width="8" height="8" fill="currentColor" />
+        <svg viewBox="0 0 24 25" width="22" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7.98 11.4 L12 3 L16.4 12.2" />
+          <path d="M16.4 12.2 C15.4 11 13.9 10.4 12 10.4 C9.6 10.4 7.6 11.7 7.6 13.8 C7.6 17.9 16.4 16.3 16.4 20 C16.4 21.9 14.4 22.9 12 22.9 C9.8 22.9 8.2 22.2 7.5 21" />
         </svg>
       )}
     </a>
@@ -52,8 +52,15 @@ const brand = (home.brand || '').trim();
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     border-bottom: 1px solid var(--line);
-    transition: background-color 0.4s ease;
+    transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
+  /* Over the home-page photo: no bar, white text */
+  .nav.clear { background: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; color: #fff; }
+  .nav.clear button { color: #fff; }
+  .nav.clear .menu span { background: #fff; }
+  .nav.clear .links a { opacity: 0.85; }
+  /* Slides away when you scroll down, comes back when you scroll up */
+  .nav.away { transform: translateY(-100%); }
   .nav-inner {
     max-width: var(--wide);
     margin: 0 auto;
@@ -122,6 +129,20 @@ const brand = (home.brand || '').trim();
     try { localStorage.setItem('theme', next); } catch (e) {}
   });
 
+  const nav = document.querySelector<HTMLElement>('.nav')!;
+  const hero = document.querySelector<HTMLElement>('.hero:not(.no-photo)');
+  let lastY = window.scrollY;
+  function onScroll() {
+    const y = window.scrollY;
+    const menuOpen = document.querySelector('.menu')?.getAttribute('aria-expanded') === 'true';
+    if (hero) nav.classList.toggle('clear', y < hero.offsetHeight - 60 && !menuOpen);
+    nav.classList.toggle('away', !menuOpen && y > 300 && y > lastY + 2);
+    if (y < lastY - 2 || y < 300) nav.classList.remove('away');
+    lastY = y;
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
   const menu = document.querySelector<HTMLButtonElement>('.menu');
   const overlay = document.querySelector<HTMLElement>('.overlay');
   menu?.addEventListener('click', () => {
@@ -129,5 +150,6 @@ const brand = (home.brand || '').trim();
     menu.setAttribute('aria-expanded', String(open));
     if (overlay) overlay.hidden = !open;
     document.body.style.overflow = open ? 'hidden' : '';
+    onScroll();
   });
 </script>

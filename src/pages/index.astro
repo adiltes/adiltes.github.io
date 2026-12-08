@@ -44,7 +44,7 @@ const latest = (
   )
 ).flat().sort((a, b) => b.date.valueOf() - a.date.valueOf());
 const [first, ...rest] = latest;
-const more = rest.slice(0, 4);
+const more = rest.slice(0, 6);
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <Base>
@@ -85,18 +85,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
     </section>
   )}
 
-  <section class="sections">
-    {HOME_SECTIONS.map((s, i) => (
-      <a href={s.href} class="band reveal">
-        <div class="wrap band-inner">
-          <span class="num">{String(i + 1).padStart(2, '0')}</span>
-          <h2>{s.title}</h2>
-          <p>{s.blurb}</p>
-          <span class="arrow" aria-hidden="true">→</span>
-        </div>
-      </a>
-    ))}
-  </section>
+  <nav class="wrap index reveal" aria-label="Sections">
+    {HOME_SECTIONS.map((sec) => <a href={sec.href}>{sec.title}</a>)}
+  </nav>
 </Base>
 
 <style>
@@ -169,42 +160,13 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
   .more .t { font-size: clamp(1.25rem, 2.6vw, 1.9rem); }
   @media (max-width: 760px) { .feature.has-img { grid-template-columns: 1fr; } }
 
-  .sections { border-top: 1px solid var(--line); }
-  .band { display: block; border-bottom: 1px solid var(--line); transition: background-color 0.35s ease, color 0.35s ease; }
-  .band-inner {
-    display: grid;
-    grid-template-columns: 3.5rem 1fr auto;
-    grid-template-areas: 'num title arrow' 'num blurb arrow';
-    align-items: baseline;
-    column-gap: 1.5rem;
-    padding-top: clamp(2.5rem, 7vw, 5.5rem);
-    padding-bottom: clamp(2.5rem, 7vw, 5.5rem);
+  .index {
+    display: flex; flex-wrap: wrap; gap: 0.6rem;
+    padding-top: 1rem; padding-bottom: clamp(5rem, 12vw, 9rem);
   }
-  .num { grid-area: num; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .band h2 {
-    grid-area: title;
-    margin: 0;
-    font-size: clamp(2.75rem, 9vw, 7.5rem);
-    font-weight: 650;
-    letter-spacing: -0.055em;
-    line-height: 0.95;
+  .index a {
+    padding: 0.55rem 1.1rem; border: 1px solid var(--line); border-radius: 999px;
+    font-size: 0.95rem; transition: background-color 0.25s, color 0.25s, border-color 0.25s;
   }
-  .band p { grid-area: blurb; margin: 1rem 0 0; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.2rem); }
-  .arrow {
-    grid-area: arrow;
-    align-self: center;
-    font-size: clamp(1.5rem, 3vw, 2.5rem);
-    transform: translateX(-12px);
-    opacity: 0;
-    transition: all 0.35s ease;
-  }
-  .band:hover { background: var(--fg); color: var(--bg); }
-  .band:hover .num, .band:hover p { color: var(--bg); opacity: 0.6; }
-  .band:hover .arrow { opacity: 1; transform: none; }
-
-  @media (max-width: 600px) {
-    .band-inner { grid-template-columns: 1fr; grid-template-areas: 'num' 'title' 'blurb'; }
-    .num { margin-bottom: 0.75rem; }
-    .arrow { display: none; }
-  }
+  .index a:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 </style>
