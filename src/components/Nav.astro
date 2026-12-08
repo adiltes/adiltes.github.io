@@ -8,10 +8,7 @@ const brand = (home.brand || '').trim();
   <div class="nav-inner">
     <a href="/" class="brand" aria-label="Home">
       {brand ? brand : (
-        <svg viewBox="0 0 24 25" width="22" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M7.98 11.4 L12 3 L16.4 12.2" />
-          <path d="M16.4 12.2 C15.4 11 13.9 10.4 12 10.4 C9.6 10.4 7.6 11.7 7.6 13.8 C7.6 17.9 16.4 16.3 16.4 20 C16.4 21.9 14.4 22.9 12 22.9 C9.8 22.9 8.2 22.2 7.5 21" />
-        </svg>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><mask id="as-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M14.2 11.6 C13.7 10.9 12.9 10.6 12 10.6 C10.8 10.6 9.8 11.3 9.8 12.4 C9.8 14.6 14.2 13.8 14.2 16 C14.2 17.1 13.2 17.8 12 17.8 C11 17.8 10.2 17.4 9.8 16.7" transform="translate(12 14.6) scale(1.45) translate(-12 -14.2)" fill="none" stroke="#000" stroke-width="2.83" stroke-linecap="round"/></mask></defs><g mask="url(#as-gap)" stroke-width="1.9"><path d="M4.5 20.5 L12 3.5 L19.5 20.5"/><path d="M7.4 14 H16.6"/></g><path d="M14.2 11.6 C13.7 10.9 12.9 10.6 12 10.6 C10.8 10.6 9.8 11.3 9.8 12.4 C9.8 14.6 14.2 13.8 14.2 16 C14.2 17.1 13.2 17.8 12 17.8 C11 17.8 10.2 17.4 9.8 16.7" transform="translate(12 14.6) scale(1.45) translate(-12 -14.2)" stroke-width="1.31"/></svg>
       )}
     </a>
     <nav class="links" aria-label="Main">
@@ -131,17 +128,30 @@ const brand = (home.brand || '').trim();
 
   const nav = document.querySelector<HTMLElement>('.nav')!;
   const hero = document.querySelector<HTMLElement>('.hero:not(.no-photo)');
+  // Hide when scrolling down, show when scrolling up. Movement is added up and the
+  // menu only changes after ~12px in one direction, so slow trackpad/phone scrolling
+  // doesn't make it flicker.
   let lastY = window.scrollY;
-  function onScroll() {
-    const y = window.scrollY;
+  let travel = 0; // + while going down, - while going up
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const y = Math.max(0, window.scrollY);
+    const dy = y - lastY;
+    lastY = y;
     const menuOpen = document.querySelector('.menu')?.getAttribute('aria-expanded') === 'true';
     if (hero) nav.classList.toggle('clear', y < hero.offsetHeight - 60 && !menuOpen);
-    nav.classList.toggle('away', !menuOpen && y > 300 && y > lastY + 2);
-    if (y < lastY - 2 || y < 300) nav.classList.remove('away');
-    lastY = y;
+    if (menuOpen || y < 120) { nav.classList.remove('away'); travel = 0; return; }
+    if (dy === 0) return;
+    travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+    if (travel > 12) nav.classList.add('away');
+    else if (travel < -12) nav.classList.remove('away');
+  }
+  function onScroll() {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  update();
 
   const menu = document.querySelector<HTMLButtonElement>('.menu');
   const overlay = document.querySelector<HTMLElement>('.overlay');
@@ -150,6 +160,6 @@ const brand = (home.brand || '').trim();
     menu.setAttribute('aria-expanded', String(open));
     if (overlay) overlay.hidden = !open;
     document.body.style.overflow = open ? 'hidden' : '';
-    onScroll();
+    update();
   });
 </script>
