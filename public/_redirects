@@ -1,0 +1,7 @@
+# Old addresses → new Notes section (so old links still work)
+/thoughts /notes/ 301
+/thoughts/ /notes/ 301
+/thoughts/* /notes/:splat 301
+/stories /notes/ 301
+/stories/ /notes/ 301
+/stories/* /notes/:splat 301

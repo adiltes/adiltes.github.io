@@ -49,7 +49,7 @@ const isPoem = section === 'poetry';
 
     <div class:list={['read', 'prose', { poem: isPoem }]}>
       <Content />
-      {d.link && <a class="pill-link" href={d.link} target="_blank" rel="noopener">Listen →</a>}
+      {d.link && <a class="pill-link" href={d.link} target="_blank" rel="noopener">{d.kind === 'music' ? 'Listen →' : 'Open link →'}</a>}
     </div>
 
     <nav class="read article-foot" aria-label="More" lang="en">

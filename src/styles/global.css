@@ -17,28 +17,13 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #000000;
-  --fg: #f5f5f7;
-  --muted: #86868b;
-  --line: #1d1d1f;
-  --nav-bg: rgba(0, 0, 0, 0.72);
+  /* Graphite */
+  --bg: #161617;
+  --fg: #e8e8ed;
+  --muted: #8e8e93;
+  --line: #2c2c2e;
+  --nav-bg: rgba(22, 22, 23, 0.72);
   color-scheme: dark;
-}
-
-/* ---------- Dark mode options to try (see sattar.uk/palette) ----------
-   Once you choose, the chosen one's colours get copied into the block above
-   and these can be deleted. */
-:root[data-theme='dark'][data-palette='graphite'] {
-  --bg: #161617; --fg: #e8e8ed; --muted: #8e8e93; --line: #2c2c2e; --nav-bg: rgba(22, 22, 23, 0.72);
-}
-:root[data-theme='dark'][data-palette='ink'] {
-  --bg: #121110; --fg: #ebe6dc; --muted: #8f897e; --line: #26241f; --nav-bg: rgba(18, 17, 16, 0.72);
-}
-:root[data-theme='dark'][data-palette='night'] {
-  --bg: #0b0f14; --fg: #e3e9f0; --muted: #7d8894; --line: #1a222c; --nav-bg: rgba(11, 15, 20, 0.72);
-}
-:root[data-theme='dark'][data-palette='soft'] {
-  --bg: #1f1f1f; --fg: #d6d6d6; --muted: #8a8a8a; --line: #333333; --nav-bg: rgba(31, 31, 31, 0.72);
 }
 
 /* ---------- Base ---------- */

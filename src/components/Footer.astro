@@ -1,16 +1,20 @@
 ---
-import { SITE } from '../site';
+import { SITE, SOCIAL } from '../site';
 const year = new Date().getFullYear();
 ---
 <footer>
   <div class="wrap row">
     <span>© {year} {SITE.name}</span>
-    {SITE.email && <a href={`mailto:${SITE.email}`}>{SITE.email}</a>}
+    <nav class="social" aria-label="Elsewhere">
+      {SOCIAL.map((s) => <a href={s.href} target="_blank" rel="noopener">{s.label}</a>)}
+      {SITE.email && <a href={`mailto:${SITE.email}`}>Email</a>}
+    </nav>
   </div>
 </footer>
 
 <style>
   footer { border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
-  .row { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1.5rem; padding-bottom: 2rem; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding-top: 1.5rem; padding-bottom: 2rem; }
+  .social { display: flex; gap: 1.5rem; }
   a:hover { color: var(--fg); }
 </style>

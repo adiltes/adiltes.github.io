@@ -10,6 +10,42 @@ const newest = (await getCollection('photos')).sort(byNewest)[0];
 const image = home.image || newest?.data.image || '';
 const focus = ({ left: '25% center', center: 'center', right: '75% center' } as Record<string, string>)[home.focus] ?? 'center';
 const quote = (home.quote || '').trim();
+
+// ---- Latest: newest things across the whole site ----
+const label: Record<string, string> = { philosophy: 'Philosophy', notes: 'Notes', poetry: 'Poetry', photos: 'Photo', projects: 'Project' };
+const notDraft = (e: any) => !e.data.draft;
+function plain(md = '') {
+  return md
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^[#>\-*\s]+/gm, '')
+    .replace(/[*_`]/g, '')
+    .trim();
+}
+function excerpt(e: any, section: string) {
+  const text = plain(e.body);
+  if (section === 'poetry') return text.split('\n').filter((l) => l.trim()).slice(0, 4).join('\n');
+  return text.replace(/\s+/g, ' ').slice(0, 220) + (text.length > 220 ? '…' : '');
+}
+const latest = (
+  await Promise.all(
+    (['philosophy', 'notes', 'poetry', 'photos', 'projects'] as const).map(async (c) =>
+      (await getCollection(c)).filter(notDraft).map((e: any) => ({
+        section: c,
+        title: e.data.title,
+        date: e.data.date as Date,
+        lang: e.data.lang ?? 'en',
+        href: c === 'photos' ? '/photos/' : `/${c}/${e.id}/`,
+        image: c === 'photos' ? e.data.image : c === 'projects' ? e.data.cover : undefined,
+        text: c === 'photos' ? (e.data.caption ?? '') : c === 'projects' ? e.data.summary : e.data.description || excerpt(e, c),
+        kind: e.data.kind,
+      }))
+    )
+  )
+).flat().sort((a, b) => b.date.valueOf() - a.date.valueOf());
+const [first, ...rest] = latest;
+const more = rest.slice(0, 4);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <Base>
   <section class="hero" class:list={{ 'no-photo': !image }}>
@@ -21,6 +57,33 @@ const quote = (home.quote || '').trim();
     </div>
     <span class="scroll-hint" aria-hidden="true">↓</span>
   </section>
+
+  {first && (
+    <section class="latest wrap">
+      <p class="eyebrow reveal">Latest</p>
+      <a href={first.href} class:list={['feature', 'reveal', { 'has-img': first.image }]}>
+        {first.image && <img src={first.image} alt="" loading="lazy" />}
+        <div class="feature-text">
+          <p class="meta">{label[first.section]}{first.kind && <> · {first.kind}</>} · {fmt(first.date)}</p>
+          <h2 lang={first.lang}>{first.title}</h2>
+          {first.text && <p class:list={['excerpt', { poem: first.section === 'poetry' }]} lang={first.lang}>{first.text}</p>}
+          <span class="go">{first.section === 'photos' ? 'See photos →' : 'Read →'}</span>
+        </div>
+      </a>
+      {more.length > 0 && (
+        <ul class="entries more reveal">
+          {more.map((m) => (
+            <li>
+              <a href={m.href}>
+                <span class="t" lang={m.lang}>{m.title}</span>
+                <span class="meta">{label[m.section]} · {fmt(m.date)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )}
 
   <section class="sections">
     {HOME_SECTIONS.map((s, i) => (
@@ -89,6 +152,22 @@ const quote = (home.quote || '').trim();
   @keyframes settle { from { transform: scale(1.06); } to { transform: none; } }
   @keyframes bob { 50% { transform: translateY(6px); } }
   @media (prefers-reduced-motion: reduce) { .hero-img, .quote, .attr, .scroll-hint { animation: none; } }
+
+  .latest { padding-top: clamp(4rem, 10vw, 8rem); padding-bottom: clamp(4rem, 10vw, 8rem); }
+  .latest > .eyebrow { margin: 0 0 2rem; }
+  .feature { display: grid; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .feature.has-img { grid-template-columns: 1.3fr 1fr; }
+  .feature img { width: 100%; border-radius: 4px; transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .feature:hover img { transform: scale(1.015); }
+  .feature .meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 1rem; }
+  .feature h2 { font-size: clamp(2.25rem, 6vw, 5rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1; margin: 0; }
+  .excerpt { font-family: var(--serif); font-size: clamp(1.1rem, 1.7vw, 1.35rem); line-height: 1.7; color: var(--muted); max-width: 38ch; margin: 1.5rem 0 0; }
+  .excerpt.poem { white-space: pre-line; }
+  .go { display: inline-block; margin-top: 1.75rem; font-weight: 500; }
+  .feature:hover .go { opacity: 0.6; }
+  .more { margin-top: clamp(3rem, 7vw, 5rem); }
+  .more .t { font-size: clamp(1.25rem, 2.6vw, 1.9rem); }
+  @media (max-width: 760px) { .feature.has-img { grid-template-columns: 1fr; } }
 
   .sections { border-top: 1px solid var(--line); }
   .band { display: block; border-bottom: 1px solid var(--line); transition: background-color 0.35s ease, color 0.35s ease; }

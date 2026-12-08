@@ -23,6 +23,7 @@ function kindOf(e: any): string | undefined {
     <header class="page-head">
       <h1 class="display">{meta.title}</h1>
       <p class="lede">{meta.blurb}</p>
+      {meta.follow && <a class="pill-link" href={meta.follow.href} target="_blank" rel="noopener">{meta.follow.label}</a>}
     </header>
 
     {showFilter && (

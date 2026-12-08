@@ -24,11 +24,11 @@ const philosophy = defineCollection({
   schema: z.object(writingBase),
 });
 
-const thoughts = defineCollection({
-  loader: md('thoughts'),
+const notes = defineCollection({
+  loader: md('notes'),
   schema: z.object({
     ...writingBase,
-    kind: z.enum(['idea', 'music', 'note']).default('note'),
+    kind: z.enum(['note', 'idea', 'music', 'story', 'fairy tale']).default('note'),
     link: z.string().optional(), // e.g. a Spotify or YouTube link for music
   }),
 });
@@ -39,14 +39,6 @@ const poetry = defineCollection({
     ...writingBase,
     // Give translations of the same poem the same key to link them together.
     translation_key: z.string().optional(),
-  }),
-});
-
-const stories = defineCollection({
-  loader: md('stories'),
-  schema: z.object({
-    ...writingBase,
-    kind: z.enum(['story', 'fairy tale']).default('story'),
   }),
 });
 
@@ -73,4 +65,4 @@ const photos = defineCollection({
   }),
 });
 
-export const collections = { philosophy, thoughts, poetry, stories, projects, photos };
+export const collections = { philosophy, notes, poetry, projects, photos };
